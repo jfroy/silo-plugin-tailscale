@@ -223,6 +223,11 @@ func runOverlay(ctx context.Context, host Host, config Config, publish func(*plu
 	closed := make(chan struct{})
 	go func() { <-ctx.Done(); identity(nil); _ = srv.Close(); close(closed) }()
 	defer func() { stop(); <-closed }()
+	closeGeo, err := serveGeo(srv)
+	if err != nil {
+		return &PublicError{"cannot start peer geo listener"}
+	}
+	defer closeGeo()
 	watcher, err := srv.Watch(ctx)
 	if err != nil {
 		return &PublicError{"cannot monitor tsnet; reconnect to retry"}
