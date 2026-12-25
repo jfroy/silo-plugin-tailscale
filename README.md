@@ -47,3 +47,9 @@ for support and bug reports. Security reports should follow
 [`SECURITY.md`](SECURITY.md).
 
 Licensed under the [MIT License](LICENSE).
+
+### Optional private GeoIP resolver
+
+Mount a dedicated CA bundle (ca.crt) and server certificate and key (tls.crt and tls.key) at /etc/silo-peer-geo to enable a TLS 1.3 listener on TCP 9444. Leave the directory absent to disable it. Restrict this port to the monitoring network. Anyone with a trusted client certificate bearing the exact DNS SAN tracearr-peer-geo can query active peers. Restrict issuance accordingly.
+
+GET /v1/peer takes a single overlay IP in X-Overlay-IP. A 200 response carries the direct IP without its port in X-Direct-IP. A 204 means no usable path, including relay and inactive peers. Status failures return 503. Never log these headers or use the result for authentication. Query the node that serves playback. The resolver does not aggregate proxy nodes.
