@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
+	"regexp"
 	"slices"
 	"time"
 
@@ -16,27 +17,50 @@ import (
 	"tailscale.com/net/tsaddr"
 )
 
-// Only the current direct path describes the peer. Relay is also populated
-// on direct connections, and Addrs may include obsolete or private candidates.
-func directAddress(st *ipnstate.Status, overlay netip.Addr) netip.Addr {
-	if st == nil || st.BackendState != "Running" || !tsaddr.IsTailscaleIP(overlay) {
-		return netip.Addr{}
+var regionCode = regexp.MustCompile(`^[a-zA-Z0-9-]{1,16}$`)
+
+// Relay is also set on direct paths. Only interpret it when there is no
+// current direct or peer-relay endpoint. Never expose candidate addresses.
+func peerHeaders(h http.Header, st *ipnstate.Status, overlay netip.Addr, details bool) {
+	if st == nil || st.BackendState != "Running" {
+		return
 	}
 	for _, p := range st.Peer {
 		if p == nil || !slices.Contains(p.TailscaleIPs, overlay) {
 			continue
 		}
-		if p.Expired || !p.Active || !p.Online || p.PeerRelay != "" {
-			break
+		if p.Expired || !p.Active || !p.Online {
+			return
+		}
+		switch {
+		case p.PeerRelay != "":
+			if details {
+				h.Set("X-Peer-Path", "peer-relay")
+			}
+			return
+		case p.CurAddr == "":
+			if details && p.Relay != "" {
+				h.Set("X-Peer-Path", "derp")
+				if regionCode.MatchString(p.Relay) {
+					h.Set("X-DERP-Region", p.Relay)
+				}
+			}
+			return
 		}
 		ap, err := netip.ParseAddrPort(p.CurAddr)
 		ip := ap.Addr().Unmap()
-		if err != nil || ap.Port() == 0 || ip.Zone() != "" || !ip.IsGlobalUnicast() || ip.IsPrivate() || tsaddr.IsTailscaleIP(ip) {
-			break
+		if err != nil || ap.Port() == 0 || ip.Zone() != "" || !ip.IsGlobalUnicast() || tsaddr.IsTailscaleIP(ip) {
+			return
 		}
-		return ip
+		if details {
+			h.Set("X-Peer-Path", "direct")
+			h.Set("X-Client-IP", ip.String())
+		}
+		if !ip.IsPrivate() {
+			h.Set("X-Direct-IP", ip.String())
+		}
+		return
 	}
-	return netip.Addr{}
 }
 
 const geoDir = "/etc/silo-peer-geo/"
@@ -77,12 +101,11 @@ func geoHandler(source identitySource) http.HandlerFunc {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			return
 		}
-		addr := directAddress(st, ip.Unmap())
-		if !addr.IsValid() {
+		peerHeaders(w.Header(), st, ip.Unmap(), r.Header.Get("X-Peer-Details") == "1")
+		if w.Header().Get("X-Direct-IP") == "" {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
-		w.Header().Set("X-Direct-IP", addr.String())
 		w.WriteHeader(http.StatusOK)
 	}
 }
