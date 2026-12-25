@@ -170,7 +170,7 @@ and use the provider's reported server URL.
 
 ## Releases
 
-For this fork use the next patch version with a `-jfroy.N` suffix, starting at `v0.2.7-jfroy.1`. Increment N for subsequent builds of the same base. Never move a published tag.
+For this fork use the next patch version with a `-jfroy.N` suffix, starting at `v0.2.7-jfroy.2`. Increment N for subsequent builds of the same base. Never move a published tag.
 
 Releases run only from a pushed tag. Bump `version` in `manifest.json` and the
 `VERSION` default in the Makefile, merge that to `main`, then tag the merged
@@ -188,7 +188,7 @@ published only after every file verifies against that bundle. Manual uploads do 
 To verify a download yourself:
 
 ```sh
-tag=v0.2.7-jfroy.1
+tag=v0.2.7-jfroy.2
 repo=jfroy/silo-plugin-tailscale
 gh release download "$tag" --repo "$repo" --pattern plugin-linux-amd64
 gh attestation verify plugin-linux-amd64 --repo "$repo" --source-ref "refs/tags/$tag" --deny-self-hosted-runners
