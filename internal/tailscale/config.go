@@ -3,6 +3,7 @@ package tailscale
 import (
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 
 	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
@@ -14,6 +15,7 @@ import (
 type Config struct {
 	HostnamePrefix, AuthKey string
 	Tags                    []string
+	UDPPort                 uint16 // Preferred WireGuard port. Zero lets tsnet choose.
 	// SignInAccess is who may sign in to Silo with their tailnet identity:
 	// SignInAnyone or SignInPolicy.
 	SignInAccess string
@@ -58,6 +60,16 @@ func ParseConfig(entries []*pluginv1.ConfigEntry) (Config, error) {
 			switch key {
 			case "hostname_prefix":
 				c.HostnamePrefix = value.GetStringValue()
+			case "udp_port":
+				raw := value.GetStringValue()
+				if raw == "" {
+					continue
+				}
+				port, err := strconv.ParseUint(raw, 10, 16)
+				if err != nil || len(raw) > 5 {
+					return c, fmt.Errorf("UDP port must be blank or a number from 0 to 65535")
+				}
+				c.UDPPort = uint16(port)
 			case "auth_key":
 				c.AuthKey = value.GetStringValue()
 			case "tags":

@@ -195,7 +195,7 @@ func Run(ctx context.Context, host Host, config Config, publish func(*pluginv1.N
 	defer ticker.Stop()
 	return runOverlay(ctx, host, config, publish, identity, func(info *runtimehost.HostInfo) overlay {
 		return &tsnetOverlay{Server: &tsnet.Server{Hostname: Hostname(config, info), Store: StateStore{host}, NoLocalState: true,
-			AuthKey: config.AuthKey, AdvertiseTags: config.Tags, UserLogf: func(string, ...any) {}, Logf: func(string, ...any) {}}}
+			Port: config.UDPPort, AuthKey: config.AuthKey, AdvertiseTags: config.Tags, UserLogf: func(string, ...any) {}, Logf: func(string, ...any) {}}}
 	}, ticker.C)
 }
 

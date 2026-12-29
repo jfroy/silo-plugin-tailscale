@@ -1,6 +1,6 @@
 {
   "plugin_id": "ironicbadger.network-access.tailscale",
-  "version": "0.2.7-jfroy.2",
+  "version": "0.2.7-jfroy.3",
   "checksum": "__CHECKSUM__",
   "silo_api_version": "v1",
   "presentation": {
@@ -66,7 +66,7 @@
       "key": "tailscale",
       "title": "Tailscale",
       "description": "Enrollment settings shared by all hosts. Each host retains its own node identity.",
-      "json_schema": "{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"hostname_prefix\":{\"type\":\"string\",\"pattern\":\"^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$\",\"default\":\"silo\"},\"auth_key\":{\"type\":\"string\",\"writeOnly\":true},\"tags\":{\"type\":\"string\",\"default\":\"\"},\"funnel\":{\"type\":\"boolean\",\"default\":false,\"deprecated\":true,\"description\":\"Removed; ignored.\"},\"sign_in_access\":{\"type\":\"string\",\"enum\":[\"anyone\",\"policy\"],\"default\":\"anyone\"},\"subnet_routers\":{\"type\":\"string\",\"enum\":[\"allow\",\"refuse\"],\"default\":\"allow\"},\"discovery\":{\"type\":\"string\",\"enum\":[\"on\",\"off\"],\"default\":\"on\"}}}",
+      "json_schema": "{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"hostname_prefix\":{\"type\":\"string\",\"pattern\":\"^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$\",\"default\":\"silo\"},\"udp_port\":{\"type\":\"string\",\"pattern\":\"^[0-9]{0,5}$\",\"default\":\"\"},\"auth_key\":{\"type\":\"string\",\"writeOnly\":true},\"tags\":{\"type\":\"string\",\"default\":\"\"},\"funnel\":{\"type\":\"boolean\",\"default\":false,\"deprecated\":true,\"description\":\"Removed; ignored.\"},\"sign_in_access\":{\"type\":\"string\",\"enum\":[\"anyone\",\"policy\"],\"default\":\"anyone\"},\"subnet_routers\":{\"type\":\"string\",\"enum\":[\"allow\",\"refuse\"],\"default\":\"allow\"},\"discovery\":{\"type\":\"string\",\"enum\":[\"on\",\"off\"],\"default\":\"on\"}}}",
       "admin_form": {
         "fields": [
           {
@@ -88,6 +88,12 @@
             "label": "Tags",
             "control": "ADMIN_FORM_CONTROL_TEXT",
             "description": "Optional comma-separated tags, for example tag:silo. Tags must be authorized by your tailnet policy or auth key. Applies to the API host and all proxies."
+          },
+          {
+            "key": "udp_port",
+            "label": "WireGuard UDP port",
+            "control": "ADMIN_FORM_CONTROL_TEXT",
+            "description": "Preferred UDP port for direct Tailscale connections on the API host and proxies. Leave blank or enter 0 for automatic selection."
           },
           {
             "key": "sign_in_access",

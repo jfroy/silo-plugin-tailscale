@@ -150,3 +150,22 @@ func TestDiscovery(t *testing.T) {
 		}
 	}
 }
+
+func TestUDPPort(t *testing.T) {
+	if c, err := ParseConfig(nil); err != nil || c.UDPPort != 0 {
+		t.Fatalf("default UDP port = %d, err = %v", c.UDPPort, err)
+	}
+	for raw, want := range map[string]uint16{"": 0, "0": 0, "1": 1, "41643": 41643, "65535": 65535} {
+		v, _ := structpb.NewStruct(map[string]any{"udp_port": raw})
+		c, err := ParseConfig([]*pluginv1.ConfigEntry{{Key: "tailscale", Value: v}})
+		if err != nil || c.UDPPort != want {
+			t.Errorf("udp_port %q: got %d, %v, want %d", raw, c.UDPPort, err, want)
+		}
+	}
+	for _, raw := range []any{"65536", "000001", "-1", " 42", "abc", "1.5", 41643} {
+		v, _ := structpb.NewStruct(map[string]any{"udp_port": raw})
+		if _, err := ParseConfig([]*pluginv1.ConfigEntry{{Key: "tailscale", Value: v}}); err == nil {
+			t.Errorf("accepted udp_port %v", raw)
+		}
+	}
+}
