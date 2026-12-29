@@ -11,6 +11,15 @@ Requires a Silo server with network-access plugin support, with MagicDNS and HTT
 3. Save, then select **Connect** in **Settings > Network Access**. Sign in if prompted.
 4. Open the reported HTTPS URL from a device running Tailscale. Silo apps with server discovery find a server whose hostname is `silo` on their own; for another hostname, type just that name. Check the hostname in the reported URL: if an older `silo` machine is still in your tailnet (for example after a reinstall), the new node is named `silo-1`, and apps probing `silo` reach the old one. Remove the stale machine in the Tailscale admin console. Turn **Discovery** off to keep port 80 closed.
 
+## Direct connections behind NAT
+
+Leave **WireGuard UDP port** blank or set it to `0` for automatic selection.
+If you need a static port forward, choose an unused UDP port on the API host
+and each proxy. The same setting applies to all hosts. After restarting the
+plugin, verify the bound port because Tailscale can fall back to another port.
+Forward only that UDP port through the router and any container networking,
+keeping the same port number at each hop. Leave Silo's HTTP and HTTPS ports private.
+
 ## Sign in with Tailscale
 
 People whose device reaches Silo over Tailscale can sign in as the device's owner, with no password: a TV signed in to Tailscale gets a "Continue as" button. Turn it on under **Settings > Sign-in > Network sign-in** in Silo (Silo with network identity sign-in support is required).
